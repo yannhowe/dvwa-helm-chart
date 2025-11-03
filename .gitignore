@@ -1,0 +1,8 @@
+# Helm build artifacts
+charts/
+Chart.lock
+*.tgz
+
+# OS files
+.DS_Store
+Thumbs.db

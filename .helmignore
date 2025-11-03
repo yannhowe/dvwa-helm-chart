@@ -1,0 +1,7 @@
+# Common Helm chart ignores
+*.swp
+*.bak
+*.tmp
+*.orig
+.DS_Store
+Thumbs.db

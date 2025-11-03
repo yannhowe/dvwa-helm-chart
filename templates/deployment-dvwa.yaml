@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dvwa.fullname" . }}
+  labels:
+    {{- include "dvwa.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "dvwa.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "dvwa.selectorLabels" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "dvwa.serviceAccountName" . }}
+      {{- $dbHost := default (include "dvwa.mariadb.fullname" .) .Values.database.host -}}
+      {{- $dbName := default .Values.mariadb.auth.database .Values.database.name -}}
+      {{- $dbUser := default .Values.mariadb.auth.username .Values.database.user -}}
+      {{- $dbPort := default .Values.mariadb.service.port .Values.database.port -}}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: dvwa
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          env:
+            - name: DB_SERVER
+              value: {{ $dbHost | quote }}
+            - name: DB_DATABASE
+              value: {{ $dbName | quote }}
+            - name: DB_USER
+              value: {{ $dbUser | quote }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dvwa.mariadb.secretName" . }}
+                  key: mariadb-password
+            - name: DB_PORT
+              value: {{ $dbPort | quote }}
+{{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+{{- end }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

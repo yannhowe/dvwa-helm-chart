@@ -1,0 +1,17 @@
+{{- if and .Values.mariadb.enabled .Values.mariadb.persistence.enabled (not .Values.mariadb.persistence.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "dvwa.mariadb.fullname" . }}-data
+  labels:
+    {{- include "dvwa.mariadb.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    {{- toYaml .Values.mariadb.persistence.accessModes | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ .Values.mariadb.persistence.size }}
+  {{- if .Values.mariadb.persistence.storageClass }}
+  storageClassName: {{ .Values.mariadb.persistence.storageClass }}
+  {{- end }}
+{{- end }}
