@@ -2,6 +2,8 @@
 
 This chart deploys [Damn Vulnerable Web Application (DVWA)](https://github.com/digininja/DVWA) together with an optional MariaDB instance. It is packaged as a standalone Helm chart so you can install DVWA into any Kubernetes cluster for training or testing security tooling.
 
+> **Warning:** DVWA is intentionally vulnerable. **Never expose an instance deployed with this chart to the public internet or production networks.** Restrict access to isolated lab environments only.
+
 ## Prerequisites
 
 - Kubernetes cluster v1.23+
@@ -11,11 +13,15 @@ This chart deploys [Damn Vulnerable Web Application (DVWA)](https://github.com/d
 ## Quick Start
 
 ```bash
-helm repo add dvwa-helm https://example.com/helm-charts   # If you publish the chart
-helm install dvwa ./dvwa-helm-chart                      # Local installation
+# Clone the chart from GitHub
+git clone https://github.com/yannhowe/dvwa-helm-chart.git
+cd dvwa-helm-chart
+
+# Install into your cluster (use a dedicated namespace)
+helm install dvwa . --namespace dvwa-lab --create-namespace
 ```
 
-By default the deployment exposes a ClusterIP service. To reach the UI you can either create an Ingress (`values.yaml` contains an example host) or port-forward:
+By default the deployment exposes a ClusterIP service. To reach the UI you can either create an Ingress (`values.yaml` contains an example host) or port-forward from within the same namespace:
 
 ```bash
 kubectl port-forward deployment/dvwa 8080:80
